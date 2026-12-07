@@ -894,6 +894,11 @@ const PropertyPostingForm = ({ heading = "Post Property", onSuccess, initialData
       return "";
     }
 
+    if (getListingType(form.propertyType) === "rent") {
+      if (!toNumber(form.monthlyRent || form.price)) return "Please enter the monthly rent.";
+      return "";
+    }
+
     if (isWarehouse) {
       const warehouse = { ...defaultWarehouseDetails, ...(form.warehouseDetails || {}) };
       if (!toNumber(warehouse.sellingPrice || form.price)) return "Please enter the warehouse selling price.";

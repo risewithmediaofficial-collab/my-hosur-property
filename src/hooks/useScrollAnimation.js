@@ -1,89 +1,92 @@
 import { useEffect, useRef } from "react";
 import useLowMotionDevice from "./useLowMotionDevice";
 
-// Animate only newly added below-the-fold items so visible hero/content never flickers.
+const REVEAL_EASING = "cubic-bezier(0.22, 1, 0.36, 1)";
+const REVEAL_DURATION_MS = 420;
+
+const revealElement = (el, delayMs = 0) => {
+  if (!el) return;
+  el.style.transition = `opacity ${REVEAL_DURATION_MS}ms ${REVEAL_EASING} ${delayMs}ms, transform ${REVEAL_DURATION_MS}ms ${REVEAL_EASING} ${delayMs}ms`;
+  el.style.opacity = "1";
+  el.style.transform = "translate3d(0, 0, 0)";
+
+  window.setTimeout(() => {
+    el.style.willChange = "";
+    el.style.transition = "";
+    el.style.transform = "";
+    el.style.opacity = "";
+  }, REVEAL_DURATION_MS + delayMs + 60);
+};
+
+// Smoothly reveal below-the-fold items once using IntersectionObserver (no GSAP mid-scroll jitter).
 export const useScrollAnimation = (rootRef = null, refreshKey = 0, prefix = "gsap") => {
   const lowMotion = useLowMotionDevice();
   const seenNodesRef = useRef(new WeakSet());
-  const triggersRef = useRef([]);
+  const observerRef = useRef(null);
 
   useEffect(() => {
-    const seenNodes = seenNodesRef.current;
-    const triggers = triggersRef.current;
     return () => {
-      triggers.forEach((trigger) => trigger?.kill?.());
-      triggersRef.current = [];
+      observerRef.current?.disconnect?.();
+      observerRef.current = null;
       seenNodesRef.current = new WeakSet();
-      void seenNodes;
     };
   }, [prefix]);
 
   useEffect(() => {
-    if (lowMotion) return undefined;
-    let cancelled = false;
-    let timer;
+    if (lowMotion || typeof window === "undefined" || typeof IntersectionObserver === "undefined") {
+      return undefined;
+    }
 
-    Promise.all([import("gsap"), import("gsap/ScrollTrigger")])
-      .then(([{ gsap }, { ScrollTrigger }]) => {
-        if (cancelled) return;
-        gsap.registerPlugin(ScrollTrigger);
+    const root = rootRef?.current || document.querySelector("main") || document;
+    const viewportThreshold = window.innerHeight * 0.98;
 
-        const root = rootRef?.current || document.querySelector("main") || document;
-        const viewportThreshold = window.innerHeight * 0.96;
+    if (!observerRef.current) {
+      observerRef.current = new IntersectionObserver(
+        (entries) => {
+          const entering = entries
+            .filter((entry) => entry.isIntersecting || entry.boundingClientRect.top < window.innerHeight)
+            .sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top);
 
-        for (const selector of [`.${prefix}-card, .gsap-card`, `.${prefix}-section`]) {
-          const items = Array.from(root.querySelectorAll(selector));
-          const pendingBelowFold = [];
-
-          for (const item of items) {
-            if (seenNodesRef.current.has(item)) continue;
-            seenNodesRef.current.add(item);
-
-            // Never fade elements already visible inside or above the initial viewport.
-            if (item.getBoundingClientRect().top >= viewportThreshold) {
-              pendingBelowFold.push(item);
-            }
-          }
-
-          if (pendingBelowFold.length) {
-            const batchTriggers = ScrollTrigger.batch(pendingBelowFold, {
-              scroller: window,
-              start: "top 95%",
-              once: true,
-              interval: 0.04,
-              onEnter: (batch) =>
-                gsap.fromTo(
-                  batch,
-                  { opacity: 0, y: 16 },
-                  {
-                    opacity: 1,
-                    y: 0,
-                    duration: 0.35,
-                    stagger: 0.04,
-                    ease: "power2.out",
-                    clearProps: "transform,opacity",
-                    overwrite: "auto",
-                  }
-                ),
-            });
-            if (Array.isArray(batchTriggers)) {
-              triggersRef.current.push(...batchTriggers);
-            }
-          }
+          entering.forEach((entry, index) => {
+            const target = entry.target;
+            observerRef.current?.unobserve(target);
+            const staggerMs = Math.min(index * 45, 180);
+            requestAnimationFrame(() => revealElement(target, staggerMs));
+          });
+        },
+        {
+          root: null,
+          rootMargin: "0px 0px -24px 0px",
+          threshold: 0.02,
         }
+      );
+    }
 
-        timer = window.setTimeout(() => {
-          if (!cancelled) ScrollTrigger.refresh();
-        }, 120);
-      })
-      .catch(() => {
-        // Content remains visible if the optional animation chunk cannot load.
-      });
+    const cardSelector = `.${prefix}-card, .gsap-card`;
+    const sectionSelector = `.${prefix}-section`;
 
-    return () => {
-      cancelled = true;
-      window.clearTimeout(timer);
-    };
+    const cards = Array.from(root.querySelectorAll(cardSelector));
+    const sections = Array.from(root.querySelectorAll(sectionSelector)).filter(
+      (section) => !section.querySelector(cardSelector)
+    );
+
+    const candidates = [...cards, ...sections];
+
+    for (const item of candidates) {
+      if (seenNodesRef.current.has(item)) continue;
+      seenNodesRef.current.add(item);
+
+      const rect = item.getBoundingClientRect();
+      // Never hide or animate elements already visible inside or above the initial viewport.
+      if (rect.top >= viewportThreshold) {
+        item.style.willChange = "opacity, transform";
+        item.style.opacity = "0";
+        item.style.transform = "translate3d(0, 12px, 0)";
+        observerRef.current.observe(item);
+      }
+    }
+
+    return undefined;
   }, [rootRef, refreshKey, prefix, lowMotion]);
 };
 
