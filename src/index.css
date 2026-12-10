@@ -4,28 +4,88 @@
 
 /* ── Free Blink Badge — Navbar CTA badge animation (moved from inline style) ── */
 @keyframes free-blink {
-  0%, 100% { opacity: 1; transform: scale(1); }
-  50% { opacity: 0.15; transform: scale(0.9); }
+
+  0%,
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+
+  50% {
+    opacity: 0.15;
+    transform: scale(0.9);
+  }
 }
+
 .free-blink-badge {
   animation: free-blink 1.2s ease-in-out infinite;
 }
 
 /* ── HomePage CTA button animations (moved out of inline <style> tags) ── */
 @keyframes boom {
-  0% { box-shadow: 0 0 0 0 rgba(255, 127, 14, 0.7); }
-  50% { box-shadow: 0 0 0 10px rgba(255, 127, 14, 0.4); }
-  100% { box-shadow: 0 0 0 20px rgba(255, 127, 14, 0); }
+  0% {
+    box-shadow: 0 0 0 0 rgba(255, 127, 14, 0.7);
+  }
+
+  50% {
+    box-shadow: 0 0 0 10px rgba(255, 127, 14, 0.4);
+  }
+
+  100% {
+    box-shadow: 0 0 0 20px rgba(255, 127, 14, 0);
+  }
 }
-@keyframes cta-blink { 0%, 100% { opacity: 1; } 50% { opacity: 0.7; } }
-@keyframes wave-icon { 0%, 100% { transform: scaleX(1); } 50% { transform: scaleX(1.08); } }
-@keyframes cta-shine { 0% { transform: translateX(-100%); } 100% { transform: translateX(100%); } }
-.boom-button { animation: boom 2s infinite, cta-blink 1.5s ease-in-out infinite; }
-.group:hover .wave-icon { animation: wave-icon 0.5s ease-in-out infinite; }
+
+@keyframes cta-blink {
+
+  0%,
+  100% {
+    opacity: 1;
+  }
+
+  50% {
+    opacity: 0.7;
+  }
+}
+
+@keyframes wave-icon {
+
+  0%,
+  100% {
+    transform: scaleX(1);
+  }
+
+  50% {
+    transform: scaleX(1.08);
+  }
+}
+
+@keyframes cta-shine {
+  0% {
+    transform: translateX(-100%);
+  }
+
+  100% {
+    transform: translateX(100%);
+  }
+}
+
+.boom-button {
+  animation: boom 2s infinite, cta-blink 1.5s ease-in-out infinite;
+}
+
+.group:hover .wave-icon {
+  animation: wave-icon 0.5s ease-in-out infinite;
+}
+
 .shine-effect {
-  position: absolute; top: 0; left: 0; will-change: transform;
-  width: 100%; height: 100%;
-  background: linear-gradient(90deg, transparent, rgba(255,255,255,0.3), transparent);
+  position: absolute;
+  top: 0;
+  left: 0;
+  will-change: transform;
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.3), transparent);
   animation: cta-shine 1.2s infinite;
 }
 
@@ -57,6 +117,7 @@
   -ms-overflow-style: none;
   scrollbar-width: none;
 }
+
 .scrollbar-none::-webkit-scrollbar {
   display: none;
 }
@@ -132,7 +193,8 @@ body {
    ============================================================ */
 
 /* Default English */
-html, body {
+html,
+body {
   font-family: var(--font-en);
 }
 
@@ -359,15 +421,18 @@ body[data-lang="ta"] h1 {
   word-break: keep-all !important;
   overflow-wrap: break-word !important;
 }
+
 html[lang="ta"] h2,
 body[data-lang="ta"] h2 {
   font-size: clamp(1.3rem, 3.5vw, 2.25rem) !important;
   line-height: 1.45 !important;
 }
+
 html[lang="ta"] h3,
 body[data-lang="ta"] h3 {
   line-height: 1.5 !important;
 }
+
 /* Tamil body text – better vertical rhythm */
 html[lang="ta"] p,
 html[lang="ta"] span,
@@ -387,11 +452,13 @@ body[data-lang="te"] h1 {
   line-height: 1.45 !important;
   overflow-wrap: break-word !important;
 }
+
 html[lang="te"] h2,
 body[data-lang="te"] h2 {
   font-size: clamp(1.3rem, 3.5vw, 2.25rem) !important;
   line-height: 1.5 !important;
 }
+
 html[lang="te"] p,
 html[lang="te"] span,
 html[lang="te"] li,
@@ -410,11 +477,13 @@ body[data-lang="kn"] h1 {
   line-height: 1.45 !important;
   overflow-wrap: break-word !important;
 }
+
 html[lang="kn"] h2,
 body[data-lang="kn"] h2 {
   font-size: clamp(1.3rem, 3.5vw, 2.25rem) !important;
   line-height: 1.5 !important;
 }
+
 html[lang="kn"] p,
 html[lang="kn"] span,
 html[lang="kn"] li,
@@ -432,10 +501,12 @@ body[data-lang="hi"] h1 {
   font-size: clamp(1.85rem, 5vw, 3.5rem) !important;
   line-height: 1.4 !important;
 }
+
 html[lang="hi"] h2,
 body[data-lang="hi"] h2 {
   line-height: 1.45 !important;
 }
+
 html[lang="hi"] p,
 html[lang="hi"] span,
 html[lang="hi"] li,
@@ -480,12 +551,18 @@ video {
 }
 
 /* Prevent long words / numbers breaking mobile layout except in tables and badges */
-p, span, a, li {
+p,
+span,
+a,
+li {
   word-break: break-word;
   overflow-wrap: break-word;
 }
 
-td, th, .dashboard-table th, .dashboard-table td {
+td,
+th,
+.dashboard-table th,
+.dashboard-table td {
   white-space: nowrap;
 }
 
@@ -868,7 +945,8 @@ select option {
 }
 
 /* Layout helpers: prevent unwanted horizontal gap and ensure consistent side padding */
-html, body {
+html,
+body {
   /* Prevent horizontal overflow without breaking position: sticky */
   overflow-x: clip;
 }
@@ -887,12 +965,32 @@ html, body {
     line-height: 1.65;
   }
 
-  h1 { font-size: 1.75rem; line-height: 1.12; }
-  h2 { font-size: 1.4rem; line-height: 1.15; }
-  h3 { font-size: 1.05rem; line-height: 1.2; }
-  h4 { font-size: 1rem; }
-  h5 { font-size: 0.95rem; }
-  h6 { font-size: 0.9rem; }
+  h1 {
+    font-size: 1.75rem;
+    line-height: 1.12;
+  }
+
+  h2 {
+    font-size: 1.4rem;
+    line-height: 1.15;
+  }
+
+  h3 {
+    font-size: 1.05rem;
+    line-height: 1.2;
+  }
+
+  h4 {
+    font-size: 1rem;
+  }
+
+  h5 {
+    font-size: 0.95rem;
+  }
+
+  h6 {
+    font-size: 0.9rem;
+  }
 
   /* Reduce heavy decorative spacing inside cards without overriding flush media cards (.p-0) */
   .home-property-type-card,
@@ -904,8 +1002,14 @@ html, body {
   }
 
   /* Make card headings and descriptions compact */
-  .home-type-title { font-size: 1rem; margin-top: 0.25rem; }
-  .home-type-desc { font-size: 0.9rem; }
+  .home-type-title {
+    font-size: 1rem;
+    margin-top: 0.25rem;
+  }
+
+  .home-type-desc {
+    font-size: 0.9rem;
+  }
 
   /* Buttons slightly smaller but still tappable */
   .site-button-primary,
@@ -919,29 +1023,37 @@ html, body {
   }
 
   /* Reduce image/gap sizes in list/grid cards */
-  .home-showcase-track .home-showcase-card { min-width: 220px; }
+  .home-showcase-track .home-showcase-card {
+    min-width: 220px;
+  }
 }
 
 /* Further conservative mobile fixes for typography and layout */
 @media (max-width: 640px) {
+
   /* Ensure hero titles don't overflow on very small screens */
   .hero-title {
     font-size: 1.9rem !important;
     line-height: 1.12 !important;
   }
 
-  .marketing-hero h1, .marketing-hero h2 {
+  .marketing-hero h1,
+  .marketing-hero h2 {
     font-size: clamp(1.65rem, 6vw, 2.125rem) !important;
     line-height: 1.25 !important;
   }
 
   /* Make sure content images scale correctly without overriding header logo sizing */
-  .site-image, .home-services-image-wrap img, .home-services-image-wrap, main img:not(header img) {
+  .site-image,
+  .home-services-image-wrap img,
+  .home-services-image-wrap,
+  main img:not(header img) {
     max-width: 100%;
   }
 
   /* Reduce large hero paddings on mobile to keep content visible above the fold */
-  .hero-title + .home-gsap-hero-item, .home-gsap-hero-item.hero-subcopy {
+  .hero-title+.home-gsap-hero-item,
+  .home-gsap-hero-item.hero-subcopy {
     margin-top: 0.5rem !important;
   }
 
@@ -1964,7 +2076,7 @@ body {
   }
 }
 
-.site-listings-active > main {
+.site-listings-active>main {
   min-height: 0;
 }
 
@@ -1999,8 +2111,8 @@ body {
   }
 
   /* Required so grid children can shrink and scroll internally */
-  .listing-page-layout > .listing-filter-aside,
-  .listing-page-layout > .listing-results {
+  .listing-page-layout>.listing-filter-aside,
+  .listing-page-layout>.listing-results {
     min-height: 0;
   }
 }
@@ -2144,7 +2256,8 @@ body {
 
 /* Mobile & Tablet (<1024px): properties first; filters open in left drawer */
 @media (max-width: 1023px) {
-  .site-listings-active > main,
+
+  .site-listings-active>main,
   .listing-page-root,
   .listing-page-layout,
   .listing-results,
@@ -2155,7 +2268,7 @@ body {
     overflow: visible;
   }
 
-  .site-listings-active > main > div {
+  .site-listings-active>main>div {
     height: auto;
   }
 
@@ -3163,8 +3276,8 @@ body {
 
 @media (min-width: 1024px) {
   .home-services-grid {
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr) minmax(0, 0.95fr);
-    gap: 2rem;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr);
+    gap: 3rem;
   }
 }
 
@@ -3616,4 +3729,4 @@ textarea.site-input {
   min-height: 6rem;
   padding: 0.75rem 0.875rem;
   resize: vertical;
-}
+}

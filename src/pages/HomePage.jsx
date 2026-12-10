@@ -34,7 +34,6 @@ import useAuth from "../hooks/useAuth";
 import useScrollToTop from "../hooks/useScrollToTop";
 import { useAppLanguage } from "../hooks/useAppLanguage";
 import { localizeCatalogText } from "../utils/i18nCatalog";
-import servicesHeroImage from "../assets/house.webp";
 import alluringRealityImg from "../assets/alluring reality.webp";
 import chatGptBannerImage from "../assets/ChatGPT Image Aug 4, 2026, 10_37_17 AM.webp";
 import gyesLogo from "../assets/gyes property and constrcution logo.webp";
@@ -830,10 +829,6 @@ const HomePage = () => {
                 </article>
               );
             })}
-          </div>
-
-          <div className="home-services-image-wrap home-gsap-card">
-            <img src={servicesHeroImage} alt="Modern villa property in Hosur" width={900} height={900} loading="lazy" decoding="async" />
           </div>
         </div>
       </section>
