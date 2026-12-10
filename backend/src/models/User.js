@@ -21,6 +21,7 @@ const userSchema = new mongoose.Schema(
     },
     isPhoneVerified: { type: Boolean, default: false },
     isEmailVerified: { type: Boolean, default: false },
+    profileCompleted: { type: Boolean, default: false },
     otpVerification: {
       challengeId: { type: String, default: "" },
       purpose: { type: String, enum: ["signup", "email_signup", "login", "forgot_password", ""], default: "" },

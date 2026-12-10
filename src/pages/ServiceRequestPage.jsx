@@ -527,6 +527,19 @@ const initialSpecs = {
   // Property Management / Home Services
   managementFrequency: "Monthly AMC",
   urgency: "Within This Week",
+
+  // Client Site Visit & Property Requirement Form (no signatures)
+  clientName: "",
+  clientPhone: "",
+  clientEmail: "",
+  visitRegistrationDate: new Date().toISOString().slice(0, 10),
+  purpose: "Investment",
+  layoutProjectName: "",
+  sitePropertyLocation: "",
+  siteVisitDate: "",
+  preferredVisitTime: "",
+  salesExecutiveName: "",
+  additionalVisitors: "",
 };
 
 const ServiceRequestPage = () => {
@@ -554,6 +567,16 @@ const ServiceRequestPage = () => {
   const [oneClickLogoSrc, setOneClickLogoSrc] = useState("");
 
   const bankFromQuery = searchParams.get("bank") || "";
+
+  useEffect(() => {
+    if (!user) return;
+    setSpecs((prev) => ({
+      ...prev,
+      clientName: prev.clientName || user.name || "",
+      clientPhone: prev.clientPhone || user.phone || "",
+      clientEmail: prev.clientEmail || user.email || "",
+    }));
+  }, [user]);
 
   useEffect(() => {
     const nextOption =
@@ -675,6 +698,20 @@ const ServiceRequestPage = () => {
 
       // Build structured, clean specification notes
       const detailsSummary = [];
+
+      if (isPropertyReq) {
+        if (specs.clientName) detailsSummary.push(`• Client Name: ${specs.clientName}`);
+        if (specs.clientPhone) detailsSummary.push(`• Mobile Number: ${specs.clientPhone}`);
+        if (specs.clientEmail) detailsSummary.push(`• Email Address: ${specs.clientEmail}`);
+        if (specs.visitRegistrationDate) detailsSummary.push(`• Visit Registration Date: ${specs.visitRegistrationDate}`);
+        if (specs.purpose) detailsSummary.push(`• Purpose: ${specs.purpose}`);
+        if (specs.layoutProjectName) detailsSummary.push(`• Layout / Project Name: ${specs.layoutProjectName}`);
+        if (specs.sitePropertyLocation) detailsSummary.push(`• Site / Property Location: ${specs.sitePropertyLocation}`);
+        if (specs.siteVisitDate) detailsSummary.push(`• Site Visit Date: ${specs.siteVisitDate}`);
+        if (specs.preferredVisitTime) detailsSummary.push(`• Preferred Visit Time: ${specs.preferredVisitTime}`);
+        if (specs.salesExecutiveName) detailsSummary.push(`• Sales Executive Name: ${specs.salesExecutiveName}`);
+        if (specs.additionalVisitors) detailsSummary.push(`• Additional Visitors: ${specs.additionalVisitors}`);
+      }
 
       if (isPG) {
         if (specs.pgType && specs.pgType !== "Any") detailsSummary.push(`• PG Type: ${specs.pgType}`);
@@ -923,6 +960,70 @@ const ServiceRequestPage = () => {
             onSubmit={onSubmit}
             className="flex-1 min-h-0 overflow-y-auto service-request-scroll space-y-5 pt-4 pr-1.5 sm:pr-2.5"
           >
+            {isPropertyReq && (
+              <div className="rounded-2xl border border-slate-200 bg-slate-50/70 p-4 sm:p-5 space-y-4">
+                <div className="flex items-center gap-2 border-b border-slate-200/80 pb-2.5">
+                  <InformationCircleIcon className="h-4 w-4 text-orange" />
+                  <h2 className="text-sm sm:text-base font-bold font-sans tracking-tight text-navy">
+                    Client Details
+                  </h2>
+                </div>
+
+                <div className="grid gap-4 sm:grid-cols-2">
+                  <label className="block">
+                    <span className="mb-1.5 block text-[11px] font-bold uppercase tracking-wider text-slate-600">
+                      Client Name
+                    </span>
+                    <input
+                      type="text"
+                      className="site-input"
+                      value={specs.clientName}
+                      onChange={(e) => handleSpecChange("clientName", e.target.value)}
+                      placeholder="Enter client full name"
+                    />
+                  </label>
+
+                  <label className="block">
+                    <span className="mb-1.5 block text-[11px] font-bold uppercase tracking-wider text-slate-600">
+                      Mobile Number
+                    </span>
+                    <input
+                      type="tel"
+                      className="site-input"
+                      value={specs.clientPhone}
+                      onChange={(e) => handleSpecChange("clientPhone", e.target.value)}
+                      placeholder="+91 98765 43210"
+                    />
+                  </label>
+
+                  <label className="block">
+                    <span className="mb-1.5 block text-[11px] font-bold uppercase tracking-wider text-slate-600">
+                      Email Address
+                    </span>
+                    <input
+                      type="email"
+                      className="site-input"
+                      value={specs.clientEmail}
+                      onChange={(e) => handleSpecChange("clientEmail", e.target.value)}
+                      placeholder="you@example.com"
+                    />
+                  </label>
+
+                  <label className="block">
+                    <span className="mb-1.5 block text-[11px] font-bold uppercase tracking-wider text-slate-600">
+                      Visit Registration Date
+                    </span>
+                    <input
+                      type="date"
+                      className="site-input"
+                      value={specs.visitRegistrationDate}
+                      onChange={(e) => handleSpecChange("visitRegistrationDate", e.target.value)}
+                    />
+                  </label>
+                </div>
+              </div>
+            )}
+
             {/* Section 1: Location & Sub-Type */}
             <div className="rounded-2xl border border-slate-200 bg-slate-50/70 p-4 sm:p-5 space-y-4">
               <div className="flex items-center gap-2 border-b border-slate-200/80 pb-2.5">
@@ -1902,8 +2003,124 @@ const ServiceRequestPage = () => {
                     />
                   </div>
                 </div>
+
+                {isPropertyReq && (
+                  <div className="sm:col-span-2">
+                    <span className="mb-1.5 block text-[11px] font-bold uppercase tracking-wider text-slate-600">
+                      Purpose
+                    </span>
+                    <div className="flex flex-wrap gap-2">
+                      {["Investment", "Construction", "Other"].map((purposeOption) => {
+                        const active = specs.purpose === purposeOption;
+                        return (
+                          <button
+                            key={purposeOption}
+                            type="button"
+                            onClick={() => handleSpecChange("purpose", purposeOption)}
+                            className={`rounded-lg px-3.5 py-2 text-xs font-bold transition ${
+                              active
+                                ? "bg-navy text-white shadow-xs"
+                                : "border border-slate-200 bg-white text-slate-700 hover:bg-slate-100"
+                            }`}
+                          >
+                            {purposeOption}
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </div>
+                )}
               </div>
             </div>
+
+            {isPropertyReq && (
+              <div className="rounded-2xl border border-slate-200 bg-slate-50/70 p-4 sm:p-5 space-y-4">
+                <div className="flex items-center gap-2 border-b border-slate-200/80 pb-2.5">
+                  <BuildingOffice2Icon className="h-4 w-4 text-orange" />
+                  <h2 className="text-sm sm:text-base font-bold font-sans tracking-tight text-navy">
+                    Site Visit Details
+                  </h2>
+                </div>
+
+                <div className="grid gap-4 sm:grid-cols-2">
+                  <label className="block">
+                    <span className="mb-1.5 block text-[11px] font-bold uppercase tracking-wider text-slate-600">
+                      Layout / Project Name
+                    </span>
+                    <input
+                      type="text"
+                      className="site-input"
+                      value={specs.layoutProjectName}
+                      onChange={(e) => handleSpecChange("layoutProjectName", e.target.value)}
+                      placeholder="e.g. Green Valley Layout"
+                    />
+                  </label>
+
+                  <label className="block">
+                    <span className="mb-1.5 block text-[11px] font-bold uppercase tracking-wider text-slate-600">
+                      Site / Property Location
+                    </span>
+                    <input
+                      type="text"
+                      className="site-input"
+                      value={specs.sitePropertyLocation}
+                      onChange={(e) => handleSpecChange("sitePropertyLocation", e.target.value)}
+                      placeholder="e.g. Bagalur Road, Hosur"
+                    />
+                  </label>
+
+                  <label className="block">
+                    <span className="mb-1.5 block text-[11px] font-bold uppercase tracking-wider text-slate-600">
+                      Site Visit Date
+                    </span>
+                    <input
+                      type="date"
+                      className="site-input"
+                      value={specs.siteVisitDate}
+                      onChange={(e) => handleSpecChange("siteVisitDate", e.target.value)}
+                    />
+                  </label>
+
+                  <label className="block">
+                    <span className="mb-1.5 block text-[11px] font-bold uppercase tracking-wider text-slate-600">
+                      Preferred Visit Time
+                    </span>
+                    <input
+                      type="time"
+                      className="site-input"
+                      value={specs.preferredVisitTime}
+                      onChange={(e) => handleSpecChange("preferredVisitTime", e.target.value)}
+                    />
+                  </label>
+
+                  <label className="block">
+                    <span className="mb-1.5 block text-[11px] font-bold uppercase tracking-wider text-slate-600">
+                      Sales Executive Name
+                    </span>
+                    <input
+                      type="text"
+                      className="site-input"
+                      value={specs.salesExecutiveName}
+                      onChange={(e) => handleSpecChange("salesExecutiveName", e.target.value)}
+                      placeholder="Optional"
+                    />
+                  </label>
+
+                  <label className="block">
+                    <span className="mb-1.5 block text-[11px] font-bold uppercase tracking-wider text-slate-600">
+                      Additional Visitors
+                    </span>
+                    <input
+                      type="text"
+                      className="site-input"
+                      value={specs.additionalVisitors}
+                      onChange={(e) => handleSpecChange("additionalVisitors", e.target.value)}
+                      placeholder="e.g. 2 family members"
+                    />
+                  </label>
+                </div>
+              </div>
+            )}
 
             {/* Section 4: Additional Requirements */}
             <div className="space-y-1.5">

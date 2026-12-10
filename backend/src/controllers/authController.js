@@ -181,6 +181,7 @@ const sanitizeUser = (user) => ({
   address: user.address,
   isPhoneVerified: Boolean(user.isPhoneVerified),
   isEmailVerified: Boolean(user.isEmailVerified),
+  profileCompleted: Boolean(user.profileCompleted),
   freePost: user.freePost,
   activePlan: user.activePlan,
   savedProperties: user.savedProperties,

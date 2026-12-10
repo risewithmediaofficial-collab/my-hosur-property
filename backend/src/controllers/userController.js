@@ -21,24 +21,47 @@ const getSavedProperties = async (req, res) => {
   res.json({ items: user.savedProperties });
 };
 
+const normalizePhone = (phone) => {
+  if (!phone) return "";
+  const cleaned = String(phone).trim().replace(/\D/g, "");
+  if (cleaned.length === 10) return `91${cleaned}`;
+  return cleaned;
+};
+
 const updateProfile = async (req, res) => {
-  const { email, address, role } = req.body;
+  const { name, phone, email, address, role } = req.body;
   const user = await User.findById(req.user._id);
 
   if (!user) {
     return res.status(404).json({ message: "User not found" });
   }
 
+  if (name && name.trim()) {
+    user.name = name.trim();
+  }
+
+  if (phone && String(phone).trim()) {
+    const normalizedPhone = normalizePhone(phone);
+    if (normalizedPhone && normalizedPhone !== (user.phone || "")) {
+      const existingPhone = await User.findOne({ phone: normalizedPhone, _id: { $ne: user._id } });
+      if (existingPhone) {
+        return res.status(409).json({ message: "Mobile number is already in use by another account." });
+      }
+      user.phone = normalizedPhone;
+    }
+  }
+
   if (email && email.toLowerCase().trim() !== (user.email || "").toLowerCase().trim()) {
-    const existing = await User.findOne({ email: email.toLowerCase().trim() });
+    const existing = await User.findOne({ email: email.toLowerCase().trim(), _id: { $ne: user._id } });
     if (existing) {
       return res.status(409).json({ message: "Email address is already in use by another account." });
     }
     user.email = email.toLowerCase().trim();
   }
 
-  if (address) user.address = address;
+  if (address) user.address = address.trim();
   if (role) user.role = role;
+  user.profileCompleted = true;
 
   await user.save();
 
@@ -54,6 +77,7 @@ const updateProfile = async (req, res) => {
       canPostProperty: user.canPostProperty,
       isPhoneVerified: Boolean(user.isPhoneVerified),
       isEmailVerified: Boolean(user.isEmailVerified),
+      profileCompleted: Boolean(user.profileCompleted),
       freePost: user.freePost,
       activePlan: user.activePlan,
       savedProperties: user.savedProperties,

@@ -15,6 +15,7 @@ import ScrollNavigationButtons from "./components/ScrollNavigationButtons";
 import PageBreadcrumbs from "./components/PageBreadcrumbs";
 import { PrivateRouteSeo } from "./components/SeoHead";
 import ProtectedRoute from "./components/ProtectedRoute";
+import ProfileCompletionModal from "./components/ProfileCompletionModal";
 import useLowMotionDevice from "./hooks/useLowMotionDevice";
 import HomePage from "./pages/HomePage";
 
@@ -119,6 +120,7 @@ const AppShell = () => {
         className={`site-app-shell flex min-h-screen flex-col ${isDashboardRoute ? "site-dashboard-app lg:h-screen lg:overflow-hidden" : ""} ${isListingsRoute ? "site-listings-active" : ""}`}
       >
         <Toaster position="top-right" toastOptions={{ duration: 2500 }} />
+        <ProfileCompletionModal />
         <ScrollNavigationButtons />
         {isPrivatePath ? <PrivateRouteSeo title="Account" /> : null}
         {!hideNavbar && <Navbar />}
