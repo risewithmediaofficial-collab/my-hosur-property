@@ -378,13 +378,24 @@ const AdminDashboardPage = () => {
     load();
   }, [load]);
 
+  const loadVisitorLeads = useCallback(async () => {
+    try {
+      const res = await fetchAdminVisitorLeads(token, { limit: 200 });
+      setVisitorLeads(res.items || []);
+    } catch {
+      // keep existing items on transient error
+    }
+  }, [token]);
+
   useEffect(() => {
     if (activeTab === "recycle-bin") {
       loadRecycleBin();
     } else if (activeTab === "activity-log") {
       loadActivityLogs();
+    } else if (activeTab === "website-forms") {
+      loadVisitorLeads();
     }
-  }, [activeTab, loadRecycleBin, loadActivityLogs]);
+  }, [activeTab, loadRecycleBin, loadActivityLogs, loadVisitorLeads]);
 
   useEffect(() => {
     if (activeTab !== "activity-log" || !activityAutoRefresh) return;
@@ -2094,6 +2105,7 @@ const AdminDashboardPage = () => {
                   <option value="JV/JD">JV/JD</option>
                   <option value="Agent">Agent</option>
                 </select>
+                <button type="button" onClick={loadVisitorLeads} className="dashboard-secondary h-10 px-3 text-xs font-bold">Refresh</button>
               </div>
             </div>
 

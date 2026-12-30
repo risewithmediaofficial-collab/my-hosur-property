@@ -15,10 +15,12 @@ import {
   ShieldCheckIcon,
   SparklesIcon,
   UserGroupIcon,
+  XMarkIcon,
 } from "./AppIcons";
 
 const CONSENT_KEY = "mhp_consent_accepted_v1";
 const VISITOR_DETAILS_KEY = "mhp_visitor_details_submitted_v1";
+const VISITOR_DISMISSED_SESSION_KEY = "mhp_visitor_dismissed_session_v1";
 
 const ANIMATED_TAGLINES = [
   "Discover DTCP & HNTDA Approved Plots in Hosur",
@@ -52,12 +54,31 @@ const writeFlag = (key, value) => {
   }
 };
 
+const readSessionFlag = (key) => {
+  try {
+    return sessionStorage.getItem(key) === "true";
+  } catch {
+    return false;
+  }
+};
+
+const writeSessionFlag = (key, value) => {
+  try {
+    sessionStorage.setItem(key, value);
+  } catch {
+    // Ignore storage errors in restricted environments
+  }
+};
+
 const VisitorOnboardingFlow = () => {
   const { isAuthenticated, loading } = useAuth();
   const location = useLocation();
 
   const [consentAccepted, setConsentAccepted] = useState(() => readFlag(CONSENT_KEY));
   const [detailsSubmitted, setDetailsSubmitted] = useState(() => readFlag(VISITOR_DETAILS_KEY));
+  const [dismissedForSession, setDismissedForSession] = useState(() =>
+    readSessionFlag(VISITOR_DISMISSED_SESSION_KEY)
+  );
 
   const [termsChecked, setTermsChecked] = useState(true);
   const [cookiesChecked, setCookiesChecked] = useState(true);
@@ -84,8 +105,14 @@ const VisitorOnboardingFlow = () => {
     !isExcludedRoute &&
     consentAccepted &&
     !detailsSubmitted &&
+    !dismissedForSession &&
     !loading &&
     !isAuthenticated;
+
+  const handleCloseDetailsModal = () => {
+    writeSessionFlag(VISITOR_DISMISSED_SESSION_KEY, "true");
+    setDismissedForSession(true);
+  };
 
   useBodyScrollLock(showConsentModal || showDetailsModal);
 
@@ -253,6 +280,15 @@ const VisitorOnboardingFlow = () => {
         aria-labelledby="visitor-onboarding-title"
       >
         <div className="relative w-full max-w-lg md:max-w-2xl max-h-[92dvh] overflow-y-auto rounded-2xl sm:rounded-3xl bg-white p-4 sm:p-6 md:p-7 shadow-2xl border border-slate-200 my-auto">
+          <button
+            type="button"
+            onClick={handleCloseDetailsModal}
+            aria-label="Close form and browse website"
+            className="absolute right-3.5 top-3.5 inline-flex h-9 w-9 items-center justify-center rounded-full border border-slate-200 bg-slate-50 text-slate-500 transition hover:bg-slate-100 hover:text-navy"
+          >
+            <XMarkIcon className="h-5 w-5" />
+          </button>
+
           <div className="flex flex-col items-center text-center">
             <BrandLogo className="h-10 sm:h-12 w-auto" />
             <div className="mt-2.5 inline-flex items-center gap-1.5 rounded-full bg-orange/10 px-3.5 py-1 text-[11px] sm:text-xs font-bold text-orange animate-pulse">
@@ -377,9 +413,18 @@ const VisitorOnboardingFlow = () => {
               <span>{submitting ? "Entering Website..." : "Enter Website"}</span>
             </button>
 
-            <p className="text-center text-[11px] text-slate-400">
-              Your details are shared only with MyHosurProperty.
-            </p>
+            <div className="flex items-center justify-between gap-2 pt-1">
+              <p className="text-[11px] text-slate-400">
+                Your details are shared only with MyHosurProperty.
+              </p>
+              <button
+                type="button"
+                onClick={handleCloseDetailsModal}
+                className="text-xs font-semibold text-slate-500 hover:text-navy underline shrink-0"
+              >
+                Skip &amp; browse site
+              </button>
+            </div>
           </form>
         </div>
       </div>
