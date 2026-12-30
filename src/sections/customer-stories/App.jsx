@@ -13,7 +13,8 @@ function Wave() {
     let frame;
     let time = 0;
     let last = 0;
-    const paths = dune.paths.map((p) => new Path2D(p));
+    const rawPaths = Array.isArray(dune?.paths) ? dune.paths : [];
+    const paths = rawPaths.map((p) => new Path2D(p));
     const image = new Image();
     image.src =
       "https://assets.21st.dev/42nd/studio/4f7b8f6e80709e170d92e0b0cdcc9ed3a3d6b6b9ba3f15db9eec7ae7093e109d/assets/wave-gradient.webp";
