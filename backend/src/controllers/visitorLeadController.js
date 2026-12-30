@@ -104,7 +104,7 @@ const submitVisitorLead = async (req, res) => {
 
 const getVisitorLeads = async (req, res) => {
   try {
-    const { page, limit, skip } = buildPagination(req.query);
+    const { page, limit, skip } = buildPagination(req.query.page, req.query.limit, 200);
     const query = {};
 
     if (req.query.role && VALID_ROLES.includes(req.query.role)) {
