@@ -38,6 +38,7 @@ import DashboardSidebar from "../components/DashboardSidebar";
 import useBodyScrollLock from "../hooks/useBodyScrollLock";
 import { deleteProperty, fetchProperties } from "../services/api/propertyApi";
 import { updateLeadApproval } from "../services/api/leadApi";
+import { deleteAdminVisitorLead, fetchAdminVisitorLeads } from "../services/api/visitorApi";
 import { PROPERTY_PLACEHOLDER_IMAGE } from "../constants/propertyMedia";
 import { getPropertyImageAlt, getPropertyPath } from "../utils/seo";
 import {
@@ -188,6 +189,9 @@ const AdminDashboardPage = () => {
   const [paymentRequestStatusFilter, setPaymentRequestStatusFilter] = useState("all");
 
   const [paymentSearch, setPaymentSearch] = useState("");
+  const [visitorLeads, setVisitorLeads] = useState([]);
+  const [visitorLeadSearch, setVisitorLeadSearch] = useState("");
+  const [visitorLeadRoleFilter, setVisitorLeadRoleFilter] = useState("all");
 
   // Email state
   const [emailModalOpen, setEmailModalOpen] = useState(false);
@@ -327,6 +331,7 @@ const AdminDashboardPage = () => {
         manualPayRes,
         roleReqRes,
         recycleBinRes,
+        visitorLeadsRes,
       ] = await Promise.allSettled([
         fetchAdminMetrics(token),
         fetchAdminUsers(token, { limit: 200 }),
@@ -342,6 +347,7 @@ const AdminDashboardPage = () => {
         fetchAdminPaymentRequests(token),
         fetchAdminRoleChangeRequests(token),
         fetchAdminRecycleBin(token),
+        fetchAdminVisitorLeads(token, { limit: 200 }),
       ]);
 
       if (metricsRes.status === "fulfilled") setMetrics(metricsRes.value);
@@ -359,6 +365,9 @@ const AdminDashboardPage = () => {
       if (roleReqRes.status === "fulfilled") setRoleChangeRequests(roleReqRes.value.items || []);
       if (recycleBinRes.status === "fulfilled") {
         setRecycleBinData(recycleBinRes.value || { items: [], counts: { total: 0, users: 0, properties: 0, leads: 0, requests: 0 } });
+      }
+      if (visitorLeadsRes.status === "fulfilled") {
+        setVisitorLeads(visitorLeadsRes.value.items || []);
       }
     } finally {
       setLoading(false);
@@ -589,11 +598,12 @@ const AdminDashboardPage = () => {
       { id: "leads", label: "Requests & Leads", icon: ChatBubbleLeftRightIcon, badge: inquiryNewCount > 0 ? `${inquiryNewCount} NEW` : leadQueueCount },
       { id: "payment-requests", label: "Payment Requests", icon: TicketIcon, badge: pendingPaymentReqCount > 0 ? `${pendingPaymentReqCount} NEW` : paymentRequests.length },
       { id: "payments", label: "Payments", icon: BanknotesIcon, badge: payments.length },
+      { id: "website-forms", label: "Website Form Details", icon: UsersIcon, badge: visitorLeads.length },
       { id: "recycle-bin", label: "Recycle Bin", icon: TrashIcon, badge: recycleBinData.counts?.total > 0 ? `${recycleBinData.counts.total}` : null },
       { id: "activity-log", label: "Live Tracker", icon: ActivityIcon, badge: "LIVE" },
       { id: "settings", label: "Settings", icon: Cog6ToothIcon },
     ],
-    [inquiryNewCount, leadQueueCount, metrics.properties, metrics.users, paymentRequests.length, payments.length, pendingPaymentReqCount, pendingRoleReqCount, propertyListings.length, recycleBinData.counts?.total, roleChangeRequests.length, users.length]
+    [inquiryNewCount, leadQueueCount, metrics.properties, metrics.users, paymentRequests.length, payments.length, pendingPaymentReqCount, pendingRoleReqCount, propertyListings.length, recycleBinData.counts?.total, roleChangeRequests.length, users.length, visitorLeads.length]
   );
 
   const leadViews = useMemo(
@@ -2050,6 +2060,121 @@ const AdminDashboardPage = () => {
                   </div>
                 ))
               )}
+            </div>
+          </article>
+        )}
+
+        {activeTab === "website-forms" && (
+          <article className="dashboard-shell flex min-h-0 flex-1 flex-col p-6">
+            <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between border-b border-slate-100 pb-5">
+              <div>
+                <h2 className="text-xl font-extrabold text-slate-900 tracking-tight">Website Form Details</h2>
+                <p className="mt-1 text-xs text-slate-500">
+                  Visitor details captured from the first-visit welcome form after Terms, Cookies &amp; Cache consent.
+                </p>
+              </div>
+              <div className="flex flex-wrap items-center gap-2.5">
+                <input
+                  type="text"
+                  value={visitorLeadSearch}
+                  onChange={(e) => setVisitorLeadSearch(e.target.value)}
+                  placeholder="Search name, phone, email, place..."
+                  className="site-input h-10 w-60 text-xs"
+                />
+                <select
+                  value={visitorLeadRoleFilter}
+                  onChange={(e) => setVisitorLeadRoleFilter(e.target.value)}
+                  className="site-input h-10 text-xs font-semibold"
+                >
+                  <option value="all">All Roles</option>
+                  <option value="Buyers">Buyers</option>
+                  <option value="Sellers">Sellers</option>
+                  <option value="Rent & Lease">Rent &amp; Lease</option>
+                  <option value="Tenants">Tenants</option>
+                  <option value="JV/JD">JV/JD</option>
+                  <option value="Agent">Agent</option>
+                </select>
+              </div>
+            </div>
+
+            <div className="mt-4 flex-1 overflow-auto">
+              <table className="dashboard-table w-full text-left text-sm">
+                <thead>
+                  <tr>
+                    <th>Name</th>
+                    <th>Phone</th>
+                    <th>Email</th>
+                    <th>Place</th>
+                    <th>I Am A</th>
+                    <th>Consent</th>
+                    <th>Submitted</th>
+                    <th className="text-right">Action</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {visitorLeads
+                    .filter((item) => {
+                      if (visitorLeadRoleFilter !== "all" && item.roleInterest !== visitorLeadRoleFilter) {
+                        return false;
+                      }
+                      if (visitorLeadSearch.trim()) {
+                        const q = visitorLeadSearch.trim().toLowerCase();
+                        return [item.name, item.phone, item.email, item.place]
+                          .filter(Boolean)
+                          .some((field) => String(field).toLowerCase().includes(q));
+                      }
+                      return true;
+                    })
+                    .map((item) => (
+                      <tr key={item._id}>
+                        <td className="font-bold text-slate-900">{item.name}</td>
+                        <td className="font-semibold text-navy">{item.phone}</td>
+                        <td>{item.email || "—"}</td>
+                        <td>{item.place}</td>
+                        <td>
+                          <span className="inline-flex rounded-full bg-orange/10 px-2.5 py-0.5 text-xs font-bold text-orange">
+                            {item.roleInterest}
+                          </span>
+                        </td>
+                        <td>
+                          <span className="inline-flex rounded-full bg-emerald-100 px-2.5 py-0.5 text-[11px] font-bold text-emerald-800">
+                            T&amp;C • Cookies • Cache
+                          </span>
+                        </td>
+                        <td className="text-xs text-slate-500">
+                          {item.createdAt ? new Date(item.createdAt).toLocaleString("en-IN") : "—"}
+                        </td>
+                        <td className="text-right">
+                          <button
+                            type="button"
+                            onClick={async () => {
+                              const prev = visitorLeads;
+                              setVisitorLeads((curr) => curr.filter((x) => x._id !== item._id));
+                              try {
+                                await deleteAdminVisitorLead(token, item._id);
+                                toast.success("Visitor submission deleted");
+                              } catch (err) {
+                                setVisitorLeads(prev);
+                                toast.error(err.response?.data?.message || "Failed to delete submission");
+                              }
+                            }}
+                            className="inline-flex items-center gap-1 rounded-lg bg-red-50 px-2.5 py-1.5 text-xs font-bold text-red-600 hover:bg-red-100 transition"
+                          >
+                            <TrashIcon className="h-3.5 w-3.5" />
+                            Delete
+                          </button>
+                        </td>
+                      </tr>
+                    ))}
+                  {visitorLeads.length === 0 && (
+                    <tr>
+                      <td colSpan={8} className="py-10 text-center text-sm text-slate-500">
+                        No website visitor form submissions yet.
+                      </td>
+                    </tr>
+                  )}
+                </tbody>
+              </table>
             </div>
           </article>
         )}

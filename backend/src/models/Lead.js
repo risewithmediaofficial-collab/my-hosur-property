@@ -36,4 +36,9 @@ const leadSchema = new mongoose.Schema(
   { timestamps: true }
 );
 
+leadSchema.index({ propertyId: 1, createdAt: -1 });
+leadSchema.index({ ownerId: 1, isDeleted: 1, createdAt: -1 });
+leadSchema.index({ userId: 1, isDeleted: 1, createdAt: -1 });
+leadSchema.index({ status: 1, isDeleted: 1, createdAt: -1 });
+
 module.exports = mongoose.model("Lead", leadSchema);

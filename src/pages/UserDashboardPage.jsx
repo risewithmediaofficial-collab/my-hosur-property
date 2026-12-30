@@ -105,15 +105,17 @@ const UserDashboardPage = () => {
   };
 
   const onToggleSaved = useCallback(async (propertyId) => {
+    const previousSaved = saved;
+    setSaved((prev) => prev.filter((item) => item._id !== propertyId));
+
     try {
       await toggleSavedProperty(token, { propertyId });
-      const savedProps = await fetchSavedProperties(token);
-      setSaved(savedProps.items || []);
       toast.success("Saved properties updated");
     } catch {
-      toast.error("Unable to update saved properties");
+      setSaved(previousSaved);
+      toast.error("Unable to update saved properties. Changes reverted.");
     }
-  }, [token]);
+  }, [token, saved]);
 
   const pendingLeads = useMemo(() => incomingLeads.filter((lead) => lead.status === "pending"), [incomingLeads]);
   const inquiryHistory = useMemo(() => getInquiryHistory(user?._id), [user?._id]);
@@ -288,6 +290,8 @@ const UserDashboardPage = () => {
                         <img
                           src={property.images?.[0] || PROPERTY_PLACEHOLDER_IMAGE}
                           alt={getPropertyImageAlt(property)}
+                          width={40}
+                          height={40}
                           className="h-10 w-10 rounded-xl border border-slate-200 object-cover"
                           loading="lazy"
                           decoding="async"

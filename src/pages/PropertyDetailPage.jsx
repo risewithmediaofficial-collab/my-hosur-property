@@ -124,17 +124,26 @@ const PropertyDetailPage = () => {
       toast.error("Please login to save properties");
       return;
     }
-    const wasSaved = savedIds.includes(propertyId);
+    const previousIds = savedIds;
+    const wasSaved = previousIds.includes(propertyId);
+    const optimisticIds = wasSaved
+      ? previousIds.filter((idItem) => idItem !== propertyId)
+      : [...previousIds, propertyId];
+    setSavedIds(optimisticIds);
+
     try {
       const res = await toggleSavedProperty(token, { propertyId });
-      setSavedIds(res.savedProperties || []);
+      if (Array.isArray(res?.savedProperties)) {
+        setSavedIds(res.savedProperties);
+      }
       toast.success(
         wasSaved
           ? "Removed from saved properties"
           : "Property saved to your dashboard"
       );
     } catch {
-      toast.error("Unable to update saved properties");
+      setSavedIds(previousIds);
+      toast.error("Unable to update saved properties. Changes reverted.");
     }
   }, [token, savedIds]);
 

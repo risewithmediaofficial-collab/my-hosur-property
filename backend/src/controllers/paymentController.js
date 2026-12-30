@@ -111,16 +111,18 @@ const createPaymentRequest = async (req, res, next) => {
       status: "pending",
     });
 
-    const admins = await User.find({ role: "admin" });
-    for (const admin of admins) {
-      await Notification.create({
-        recipientId: admin._id,
-        senderId: req.user._id,
-        type: "payment_request_submitted",
-        title: "New Payment Request Submitted",
-        message: `${name} has submitted a manual payment request of Rs. ${amountPaid} for the ${selectedPlan} plan.`,
-        payload: { paymentRequestId: paymentRequest._id },
-      });
+    const admins = await User.find({ role: "admin" }).select("_id").lean();
+    if (admins.length > 0) {
+      await Notification.insertMany(
+        admins.map((admin) => ({
+          recipientId: admin._id,
+          senderId: req.user._id,
+          type: "payment_request_submitted",
+          title: "New Payment Request Submitted",
+          message: `${name} has submitted a manual payment request of Rs. ${amountPaid} for the ${selectedPlan} plan.`,
+          payload: { paymentRequestId: paymentRequest._id },
+        }))
+      );
     }
 
     // Respond immediately to the user (< 100ms)

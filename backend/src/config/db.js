@@ -12,9 +12,20 @@ const connectDB = async () => {
     mongoose.set("strictQuery", true);
 
     console.log("[db] Attempting MongoDB connection...");
+    mongoose.connection.on("error", (err) => {
+      console.error("[db] MongoDB runtime error:", err.message);
+    });
+    mongoose.connection.on("disconnected", () => {
+      console.warn("[db] MongoDB disconnected");
+    });
+
     await mongoose.connect(uri, {
       dbName: dbName || undefined,
       serverSelectionTimeoutMS: 10000,
+      connectTimeoutMS: 10000,
+      socketTimeoutMS: 45000,
+      maxPoolSize: 20,
+      minPoolSize: 2,
     });
 
     console.log(

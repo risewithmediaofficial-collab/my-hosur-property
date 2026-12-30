@@ -8,6 +8,7 @@ const CustomerRequest = require("../models/CustomerRequest");
 const LeadUnlock = require("../models/LeadUnlock");
 const Notification = require("../models/Notification");
 const SystemSetting = require("../models/SystemSetting");
+const cache = require("../utils/memoryCache");
 const RoleChangeRequest = require("../models/RoleChangeRequest");
 const buildPagination = require("../utils/paginate");
 const sendEmail = require("../utils/sendEmail");
@@ -551,12 +552,19 @@ const listLeadUnlocks = async (req, res) => {
 };
 
 const getLeadPricing = async (req, res) => {
-  let item = await SystemSetting.findOne({ key: "lead_unlock_price" });
+  const cachedPrice = cache.get("setting:lead_unlock_price");
+  if (cachedPrice !== null) {
+    return res.json({ value: cachedPrice });
+  }
+
+  let item = await SystemSetting.findOne({ key: "lead_unlock_price" }).lean();
   if (!item) {
     item = await SystemSetting.create({ key: "lead_unlock_price", value: 200 });
   }
 
-  return res.json({ value: Number(item.value) || 200 });
+  const price = Number(item.value) || 200;
+  cache.set("setting:lead_unlock_price", price, 5 * 60 * 1000);
+  return res.json({ value: price });
 };
 
 const updateLeadPricing = async (req, res) => {
@@ -571,7 +579,10 @@ const updateLeadPricing = async (req, res) => {
     { new: true, upsert: true, setDefaultsOnInsert: true }
   );
 
-  return res.json({ value: Number(item.value) || 200, message: "Lead unlock price updated" });
+  const price = Number(item.value) || 200;
+  cache.del("setting:lead_unlock_price");
+  cache.set("setting:lead_unlock_price", price, 5 * 60 * 1000);
+  return res.json({ value: price, message: "Lead unlock price updated" });
 };
 
 const getRecentActivity = async (req, res) => {

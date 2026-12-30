@@ -1,7 +1,14 @@
 const Plan = require("../models/Plan");
 const User = require("../models/User");
+const cache = require("../utils/memoryCache");
 
 const getPlans = async (req, res) => {
+  const cacheKey = `plans:${req.query.category || "all"}:${req.query.targetRole || "all"}`;
+  const cached = cache.get(cacheKey);
+  if (cached) {
+    return res.json({ items: cached });
+  }
+
   const query = { isActive: true };
   if (req.query.category) query.category = req.query.category;
   if (req.query.targetRole) {
@@ -12,7 +19,8 @@ const getPlans = async (req, res) => {
     const roles = roleAliases[req.query.targetRole] || [req.query.targetRole];
     query.$or = roles.flatMap((role) => [{ targetRole: role }, { targetRole: "all" }]);
   }
-  const items = await Plan.find(query).sort({ price: 1 });
+  const items = await Plan.find(query).sort({ price: 1 }).lean();
+  cache.set(cacheKey, items, 5 * 60 * 1000);
   res.json({ items });
 };
 

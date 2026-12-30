@@ -121,15 +121,19 @@ const CustomerDashboardPage = () => {
   }, [form, token, loadAll]);
 
   const onMarkRead = useCallback(async (id) => {
+    const previousNotifications = notifications;
+    const readTimestamp = new Date().toISOString();
+    setNotifications((previous) =>
+      previous.map((item) => (item._id === id ? { ...item, readAt: readTimestamp } : item))
+    );
+
     try {
       await markNotificationRead(token, id);
-      setNotifications((previous) =>
-        previous.map((item) => (item._id === id ? { ...item, readAt: new Date().toISOString() } : item))
-      );
     } catch {
-      toast.error("Unable to mark notification as read");
+      setNotifications(previousNotifications);
+      toast.error("Unable to mark notification as read. Reverted.");
     }
-  }, [token]);
+  }, [token, notifications]);
 
   const unreadCount = useMemo(() => notifications.filter((item) => !item.readAt).length, [notifications]);
   const inquiryHistory = useMemo(() => getInquiryHistory(user?._id), [user?._id]);

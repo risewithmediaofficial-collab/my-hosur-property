@@ -262,14 +262,26 @@ const ListingPage = () => {
       toast.error("Please login to save properties");
       return;
     }
+    const previousIds = new Set(savedIds);
+    const nextIds = new Set(savedIds);
+    if (nextIds.has(propertyId)) {
+      nextIds.delete(propertyId);
+    } else {
+      nextIds.add(propertyId);
+    }
+    setSavedIds(nextIds);
+
     try {
       const res = await toggleSavedProperty(token, { propertyId });
-      setSavedIds(new Set(res.savedProperties));
+      if (Array.isArray(res?.savedProperties)) {
+        setSavedIds(new Set(res.savedProperties));
+      }
       toast.success("Wishlist updated");
     } catch {
-      toast.error("Unable to update wishlist");
+      setSavedIds(previousIds);
+      toast.error("Unable to update wishlist. Changes reverted.");
     }
-  }, [isAuthenticated, token]);
+  }, [isAuthenticated, token, savedIds]);
 
   const openMobileFilters = () => {
     setDraft({ ...applied });

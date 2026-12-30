@@ -1167,6 +1167,7 @@ body {
   color: var(--site-muted);
   border-bottom: 1px solid rgba(0, 66, 162, 0.06);
   vertical-align: top;
+  font-variant-numeric: tabular-nums;
 }
 
 .dashboard-table tbody tr:last-child td {

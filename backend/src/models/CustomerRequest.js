@@ -50,4 +50,8 @@ const customerRequestSchema = new mongoose.Schema(
   { timestamps: true }
 );
 
+customerRequestSchema.index({ customerId: 1, isDeleted: 1, createdAt: -1 });
+customerRequestSchema.index({ status: 1, requestCategory: 1, isDeleted: 1, createdAt: -1 });
+customerRequestSchema.index({ "location.city": 1, requestCategory: 1, status: 1 });
+
 module.exports = mongoose.model("CustomerRequest", customerRequestSchema);

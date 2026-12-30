@@ -183,15 +183,17 @@ const AgentDashboardPage = () => {
   };
 
   const onToggleSaved = useCallback(async (propertyId) => {
+    const previousSaved = saved;
+    setSaved((prev) => prev.filter((item) => item._id !== propertyId));
+
     try {
       await toggleSavedProperty(token, { propertyId });
-      const savedResponse = await fetchSavedProperties(token);
-      setSaved(savedResponse.items || []);
       toast.success("Saved properties updated");
     } catch {
-      toast.error("Unable to update saved properties");
+      setSaved(previousSaved);
+      toast.error("Unable to update saved properties. Changes reverted.");
     }
-  }, [token]);
+  }, [token, saved]);
 
   const pendingLeadsCount = useMemo(() => leads.filter((l) => l.status === "pending").length, [leads]);
   const tabs = useMemo(() => [
@@ -329,6 +331,8 @@ const AgentDashboardPage = () => {
                       <img
                         src={property.images?.[0] || PROPERTY_PLACEHOLDER_IMAGE}
                         alt={getPropertyImageAlt(property)}
+                        width={40}
+                        height={40}
                         className="h-10 w-10 rounded-xl border border-slate-200 object-cover"
                         loading="lazy"
                         decoding="async"

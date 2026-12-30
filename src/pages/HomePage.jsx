@@ -34,7 +34,6 @@ import useAuth from "../hooks/useAuth";
 import useScrollToTop from "../hooks/useScrollToTop";
 import { useAppLanguage } from "../hooks/useAppLanguage";
 import { localizeCatalogText } from "../utils/i18nCatalog";
-import alluringRealityImg from "../assets/alluring reality.webp";
 import chatGptBannerImage from "../assets/ChatGPT Image Aug 4, 2026, 10_37_17 AM.webp";
 import gyesLogo from "../assets/gyes property and constrcution logo.webp";
 import oneClickLogo from "../assets/one click logo.webp";
@@ -43,6 +42,9 @@ import jeevaImg from "../assets/happy clinets/jeeva loganathan.webp";
 import pannerImg from "../assets/happy clinets/panner selvam.webp";
 import karanImg from "../assets/happy clinets/karan.jpeg";
 import aginivermaImg from "../assets/happy clinets/aginiverma perumal.jpeg";
+import jayakumarDealImg from "../assets/happy clinets/IMG_20261229_152248.jpg.jpeg";
+import CustomerStories from "../sections/customer-stories/App.jsx";
+import "../sections/customer-stories/style.css";
 import { fetchHomeProperties, getCachedHomeProperties } from "../services/api/propertyApi";
 import { buildRealEstateAgentSchema, buildWebsiteSchema } from "../utils/seo";
 
@@ -244,6 +246,18 @@ const happyClientsData = [
     location: "Hosur, Tamil Nadu",
     quote:
       "Seamless plot buying and registration experience at Concord Mist Valley. Transparent guidance and timely support at every step.",
+  },
+  {
+    id: "jayakumar-anitha-kambhir",
+    name: "Buyer: Jayakumar • Sellers: Anitha Chandra Char & Kambhir Manghirmalan",
+    title: "Buyer: Jayakumar | Sellers: Anitha Chandra Char & Kambhir Manghirmalan",
+    role: "Buyer & Sellers",
+    project: "Verified Deal Handover, Hosur",
+    image: jayakumarDealImg,
+    tag: "Verified Transaction",
+    location: "Hosur, Tamil Nadu",
+    quote:
+      "Completed a transparent property transaction between Buyer Jayakumar and Sellers Anitha Chandra Char & Kambhir Manghirmalan with complete legal verification and smooth registration.",
   },
 ];
 
@@ -1096,7 +1110,7 @@ const HomePage = () => {
         </div>
 
         {/* Partner Brand Cards Display */}
-        <div className="mx-auto mt-10 sm:mt-12 grid max-w-[1200px] grid-cols-1 min-[380px]:grid-cols-2 gap-4 sm:gap-6 lg:grid-cols-4">
+        <div className="mx-auto mt-10 sm:mt-12 grid max-w-[760px] grid-cols-1 min-[380px]:grid-cols-2 gap-4 sm:gap-6">
           {/* Card: Gyes Property & Construction */}
           <div className="group relative flex flex-col items-center justify-center rounded-2xl border border-slate-200/80 bg-white p-4 sm:p-5 text-center shadow-xs transition duration-200 hover:border-orange hover:shadow-md home-gsap-card">
             <span className="self-end mb-1.5 inline-flex items-center gap-1 rounded-full bg-slate-100 px-2 py-0.5 text-[10px] font-semibold text-slate-600 transition duration-200 group-hover:bg-orange group-hover:text-white group-hover:shadow-xs">
@@ -1126,38 +1140,6 @@ const HomePage = () => {
             >
               {t("nav.companyName") || "Gyes Property & Construction"}
             </a>
-          </div>
-
-          {/* Card: Gyes Traders */}
-          <div className="group relative flex flex-col items-center justify-center rounded-2xl border border-slate-200/80 bg-white p-4 sm:p-5 text-center shadow-xs transition duration-200 hover:border-orange hover:shadow-md home-gsap-card">
-            <span className="self-end mb-1.5 inline-flex items-center gap-1 rounded-full bg-slate-100 px-2 py-0.5 text-[10px] font-semibold text-slate-600 transition duration-200 group-hover:bg-orange group-hover:text-white group-hover:shadow-xs">
-              {t("home.partners.clickHere") || "Click Here ↗"}
-            </span>
-            <a
-              href="https://www.gyestraders.com/"
-              target="_blank"
-              rel="noreferrer noopener"
-              className="flex h-24 sm:h-28 w-full items-center justify-center overflow-hidden rounded-xl bg-white p-2"
-            >
-              <img
-                src={gyesLogo}
-                alt="Gyes Traders"
-                width={400}
-                height={400}
-                className="h-full w-full object-contain transition-transform duration-300 group-hover:scale-105"
-                loading="lazy"
-                decoding="async"
-              />
-            </a>
-            <a
-              href="https://www.gyestraders.com/"
-              target="_blank"
-              rel="noreferrer noopener"
-              className="mt-3 text-xs font-bold text-navy transition group-hover:text-orange"
-            >
-              Gyes Traders
-            </a>
-            <p className="mt-0.5 text-[11px] text-slate-500">{t("home.partners.tradingSupply") || "Trading & Supply"}</p>
           </div>
 
           {/* Card: OneClick */}
@@ -1191,141 +1173,16 @@ const HomePage = () => {
             </a>
             <p className="mt-0.5 text-[11px] text-slate-500">{t("home.partners.officeHomeServices") || "Office & Home Services"}</p>
           </div>
-
-          {/* Card: Alluring Realty */}
-          <div className="group relative flex flex-col items-center justify-center rounded-2xl border border-slate-200/80 bg-white p-4 sm:p-5 text-center shadow-xs transition duration-200 hover:border-orange hover:shadow-md home-gsap-card">
-            <span className="self-end mb-1.5 inline-flex items-center gap-1 rounded-full bg-slate-100 px-2 py-0.5 text-[10px] font-semibold text-slate-600 transition duration-200 group-hover:bg-orange group-hover:text-white group-hover:shadow-xs">
-              {t("home.partners.clickHere") || "Click Here ↗"}
-            </span>
-            <a
-              href="https://alluringrealty.com/"
-              target="_blank"
-              rel="noreferrer noopener"
-              className="flex h-24 sm:h-28 w-full items-center justify-center overflow-hidden rounded-xl bg-white p-2"
-            >
-              <img
-                src={alluringRealityImg}
-                alt="Alluring Realty"
-                width={400}
-                height={400}
-                className="h-full w-full object-contain transition-transform duration-300 group-hover:scale-105"
-                loading="lazy"
-                decoding="async"
-              />
-            </a>
-            <a
-              href="https://alluringrealty.com/"
-              target="_blank"
-              rel="noreferrer noopener"
-              className="mt-3 text-xs font-bold text-navy transition group-hover:text-orange"
-            >
-              Alluring Realty
-            </a>
-            <p className="mt-0.5 text-[11px] text-slate-500">{t("home.partners.realEstateConsulting") || "Real Estate Consulting"}</p>
-          </div>
         </div>
       </section>
 
-      {/* ── OUR HAPPY CLIENTS ── */}
-      <section
-        className="home-gsap-section bg-[#eef4fb] px-5 py-16 sm:px-8 lg:px-10"
-      >
-        <div className="mx-auto max-w-[1440px] text-center">
-          <p className="section-tag">{t("home.testimonials.tag") || "Our Happy Clients"}</p>
-          <h2 className="mt-2 text-3xl font-bold text-navy sm:text-4xl lg:text-5xl">
-            {t("home.testimonials.title") || "Our Happy"} <span className="text-orange">{t("home.testimonials.titleHighlight") || "Clients"}</span>
-          </h2>
-          <p className="home-gsap-copy mx-auto mt-3 max-w-2xl text-sm leading-7 text-slate-600 sm:text-base">
-            {t("home.testimonials.subtitle") || "Real moments of trust and success as our valued clients receive their verified property documents and site handovers across Hosur."}
-          </p>
-        </div>
-
-        {/* Happy Client Cards Grid */}
-        <div className="mx-auto mt-12 max-w-[1440px]">
-          <div className="flex flex-wrap justify-center items-stretch gap-6">
-            {happyClientsData.map((client) => (
-              <div
-                key={client.id}
-                className="group relative flex w-full md:w-[calc(50%-0.75rem)] lg:w-[calc(33.333%-1rem)] flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-card transition-all duration-300 hover:-translate-y-1.5 hover:shadow-xl hover:border-orange/40"
-              >
-                {/* Image Frame with Exact 3:2 Aspect Ratio */}
-                <div className="relative w-full aspect-[3/2] overflow-hidden bg-slate-100">
-                  <img
-                    src={client.image}
-                    alt={`${client.name} - Happy Client of MyHosurProperty`}
-                    className={`h-full w-full object-cover ${client.imageClass || "object-center"} transition-transform duration-500 group-hover:scale-105`}
-                    loading="lazy"
-                    decoding="async"
-                  />
-                  <div className="absolute inset-0 bg-gradient-to-t from-black/55 via-transparent to-black/20 pointer-events-none" />
-
-                  {/* Top Floating Badges */}
-                  <div className="absolute top-2.5 left-2.5 right-2.5 flex flex-wrap items-center justify-between gap-1 pointer-events-none">
-                    <span className="inline-flex items-center gap-1 rounded-full bg-emerald-600/95 px-2 py-0.5 text-[10px] font-bold text-white shadow-sm backdrop-blur-md">
-                      <CheckBadgeIcon className="h-3.5 w-3.5 text-white" />
-                      Verified Client
-                    </span>
-                    <span className="inline-flex items-center rounded-full bg-navy/85 px-2 py-0.5 text-[10px] font-semibold text-white shadow-sm backdrop-blur-md">
-                      {client.tag}
-                    </span>
-                  </div>
-
-                  {/* Bottom Image Location Tag */}
-                  <div className="absolute bottom-3 left-3 flex items-center text-white text-xs pointer-events-none">
-                    <span className="font-semibold drop-shadow-sm flex items-center gap-1 text-[11px] text-white">
-                      <MapPinIcon className="h-3.5 w-3.5 text-orange" />
-                      {client.location}
-                    </span>
-                  </div>
-                </div>
-
-                {/* Card Body with Equal Height Layout */}
-                <div className="flex flex-1 flex-col justify-between p-5 sm:p-6 text-left">
-                  <div>
-                    {/* Stars & Role */}
-                    <div className="flex items-center justify-between gap-2 mb-2">
-                      <div className="flex gap-1 text-amber-500">
-                        {[1, 2, 3, 4, 5].map((s) => (
-                          <svg key={s} className="h-4 w-4" fill="currentColor" viewBox="0 0 20 20">
-                            <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z" />
-                          </svg>
-                        ))}
-                      </div>
-                      <span className="text-[11px] font-bold uppercase tracking-wider text-slate-400">
-                        {client.role}
-                      </span>
-                    </div>
-
-                    {/* Client Name */}
-                    <h3 className="text-xl font-extrabold text-navy group-hover:text-orange transition-colors">
-                      {client.name}
-                    </h3>
-                    <p className="mt-0.5 text-xs font-semibold text-orange">
-                      {client.project}
-                    </p>
-
-                    {/* Client Quote */}
-                    <p className="mt-3 text-sm leading-6 text-slate-600 italic">
-                      "{client.quote}"
-                    </p>
-                  </div>
-
-                  {/* Card Bottom Meta */}
-                  <div className="mt-5 flex flex-wrap items-center justify-between gap-2 border-t border-slate-100 pt-4 text-xs">
-                    <span className="font-semibold text-slate-500">
-                      Hosur Property Handover
-                    </span>
-                    <span className="inline-flex items-center gap-1 font-bold text-emerald-600">
-                      <HandshakeIcon className="h-4 w-4" />
-                      Deal Completed
-                    </span>
-                  </div>
-                </div>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
+      {/* ── OUR HAPPY CLIENTS (Customer Stories UI) ── */}
+      <div className="customer-stories-root">
+        <CustomerStories
+          stories={happyClientsData}
+          heading={`${t("home.testimonials.title") || "Our Happy"} ${t("home.testimonials.titleHighlight") || "Clients"}`.trim()}
+        />
+      </div>
 
       {/* ── SEO EXPLORER SECTION: CATEGORIES, LOCATIONS & GUIDES ── */}
       <section className="home-gsap-section bg-slate-50 border-t border-slate-200 px-5 py-16 sm:px-8 lg:px-10">

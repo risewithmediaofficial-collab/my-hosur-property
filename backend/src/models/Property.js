@@ -164,4 +164,9 @@ propertySchema.index({
   title: "text",
 });
 
+propertySchema.index({ isDeleted: 1, status: 1, createdAt: -1 });
+propertySchema.index({ isDeleted: 1, status: 1, listingType: 1, propertyType: 1, price: 1 });
+propertySchema.index({ ownerId: 1, isDeleted: 1, createdAt: -1 });
+propertySchema.index({ isDeleted: 1, status: 1, "location.city": 1, "location.area": 1 });
+
 module.exports = mongoose.model("Property", propertySchema);

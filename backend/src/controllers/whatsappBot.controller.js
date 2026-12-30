@@ -45,12 +45,10 @@ const resolveUserByPhone = async (rawPhone) => {
   const digits10 = norm.startsWith("91") ? norm.slice(2) : norm; // XXXXXXXXXX
   const withPlus = `+${norm}`; // +91XXXXXXXXXX
 
-  return (
-    (await User.findOne({ phone: norm })) ||
-    (await User.findOne({ phone: digits10 })) ||
-    (await User.findOne({ phone: withPlus })) ||
-    null
-  );
+  const candidates = [...new Set([norm, digits10, withPlus].filter(Boolean))];
+  if (!candidates.length) return null;
+
+  return (await User.findOne({ phone: { $in: candidates } })) || null;
 };
 
 /**

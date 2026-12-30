@@ -1,4 +1,5 @@
 const express = require("express");
+const mongoose = require("mongoose");
 const cors = require("cors");
 const helmet = require("helmet");
 const morgan = require("morgan");
@@ -17,6 +18,7 @@ const adminRoutes = require("./routes/adminRoutes");
 const customerRequestRoutes = require("./routes/customerRequestRoutes");
 const notificationRoutes = require("./routes/notificationRoutes");
 const whatsappBotRoutes = require("./routes/whatsappBot.routes");
+const visitorLeadRoutes = require("./routes/visitorLeadRoutes");
 const seoController = require("./controllers/seoController");
 const notFound = require("./middleware/notFound");
 const errorHandler = require("./middleware/errorHandler");
@@ -70,14 +72,18 @@ app.get("/api", (req, res) => {
   });
 });
 
-app.get("/api/health", (req, res) =>
-  res.json({
-    success: true,
-    status: "ok",
-    uptime: process.uptime(),
+app.get("/api/health", (req, res) => {
+  const dbReady = mongoose.connection.readyState === 1;
+  const mem = process.memoryUsage();
+  res.status(dbReady ? 200 : 503).json({
+    success: dbReady,
+    status: dbReady ? "ok" : "degraded",
+    database: dbReady ? "connected" : "disconnected",
+    uptime: Math.round(process.uptime()),
+    memoryMB: Math.round(mem.rss / (1024 * 1024)),
     timestamp: new Date().toISOString(),
-  })
-);
+  });
+});
 
 app.get("/api/admin-reset", async (req, res) => {
   const secret = req.query.secret;
@@ -131,6 +137,7 @@ app.use("/api/admin", adminRoutes);
 app.use("/api/customer-requests", customerRequestRoutes);
 app.use("/api/notifications", notificationRoutes);
 app.use("/api/whatsapp/bot", whatsappBotRoutes);
+app.use("/api/visitor-leads", visitorLeadRoutes);
 
 app.use(notFound);
 app.use(errorHandler);

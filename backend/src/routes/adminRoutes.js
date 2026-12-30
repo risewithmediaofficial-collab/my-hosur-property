@@ -59,5 +59,9 @@ router.delete("/recycle-bin/empty", recycleBinCtrl.emptyRecycleBin);
 const activityLogCtrl = require("../controllers/activityLogController");
 router.get("/activity-logs", activityLogCtrl.getActivityLogs);
 
+const visitorLeadCtrl = require("../controllers/visitorLeadController");
+router.get("/visitor-leads", visitorLeadCtrl.getVisitorLeads);
+router.delete("/visitor-leads/:id", visitorLeadCtrl.deleteVisitorLead);
+
 module.exports = router;
 
